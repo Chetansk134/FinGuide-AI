@@ -1,392 +1,428 @@
-# FinGuide AI
+# FinGuide AI 💰
 
-**An AI-powered financial support assistant for debt management, credit
-reports, debt-to-income (DTI) calculations, and debt repayment
-planning.**
+### Your AI-Powered Personal Finance Assistant
 
-FinGuide AI is a modular monolithic Python application. It combines a
-Streamlit interface, a tool-using AI agent, retrieval-augmented
-generation (RAG), deterministic financial calculations, debt repayment
-simulations, local persistence, and evaluation utilities.
+FinGuide AI is an AI-powered financial support application designed to help users understand debt, credit reports, debt-to-income (DTI) ratios, and repayment strategies.
 
-> **Disclaimer:** FinGuide AI is an educational support tool, not a
-> financial advisor. Calculations and repayment simulations are
-> estimates based on the information entered by the user.
+Built using **Python, Streamlit, LangChain, LangGraph, Google Gemini, and Retrieval-Augmented Generation (RAG)**, it combines document-grounded financial assistance with deterministic financial calculations, debt simulations, and personalized planning tools.
 
-## Features
+> **Disclaimer:** FinGuide AI is an educational support tool, not a financial advisor. Calculations and repayment simulations are estimates based on user-provided information.
 
--   **Financial Assistant:** Answers questions about debt, credit
-    reports, and topics covered by the CFPB knowledge base. Uses
-    retrieved passages and source/page citations.
--   **DTI Calculator:** Calculates debt-to-income ratio from gross
-    monthly income and monthly debt payments.
--   **Financial Insights:** Compares Snowball and Avalanche repayment
-    strategies, displays interest and payoff estimates, charts monthly
-    balances, tracks progress, and exports a CSV schedule.
--   **Financial Health Dashboard:** Summarizes user-entered income,
-    expenses, obligations, and cash flow.
--   **Personalized Action Plan:** Presents planning indicators and
-    supports goal/progress tracking.
--   **Evaluation Dashboard:** Displays retrieval and groundedness
-    evaluation reports.
+---
 
-## Architecture at a glance
+## 📸 Application Preview
+
+### Financial Assistant
+Ask financial questions and receive answers grounded in CFPB reference documents.
+
+![Financial Assistant](screenshots/financial_assistant.png)
+
+### DTI Calculator
+Calculate your debt-to-income ratio using gross monthly income and monthly debt payments.
+
+![DTI Calculator](screenshots/dti_calculator.png)
+
+### Financial Insights
+Compare Snowball and Avalanche debt repayment strategies.
+
+![Financial Insights](screenshots/financial_insights.png)
+
+### Financial Health Dashboard
+Visualize income, expenses, financial obligations, and cash flow.
+
+![Financial Health Dashboard](screenshots/financial_health_dashboard.png)
+
+### Personalized Action Plan
+Explore personalized financial planning indicators and track goals.
+
+![Personalized Action Plan](screenshots/personalized_action_plan.png)
+
+---
+
+## 🏗️ System Architecture
 
 ![FinGuide AI System Architecture](screenshots/FinGuide%20AI%20System%20Architecture.png)
 
+### Architecture Overview
+
+FinGuide AI follows a **modular monolithic architecture** with separate UI, agent, retrieval, calculation, planning, and persistence components.
+
+The application uses LangChain's `create_agent` API to create the AI agent, while LangGraph provides the underlying execution runtime and SQLite-based conversation checkpointing.
+
 ### LangChain vs LangGraph
 
-The application creates its agent with **LangChain's `create_agent`
-API** (`langchain.agents.create_agent`). That agent runs on the
-LangGraph runtime. The project also uses **LangGraph's SQLite
-checkpointer** (`SqliteSaver`) to persist conversation state.
+| Component | Responsibility |
+|---|---|
+| LangChain `create_agent` | Creates and configures the AI agent |
+| LangGraph | Agent execution runtime |
+| LangGraph SQLite checkpointer | Persists conversation state |
+| Google Gemini | Generates AI responses |
+| ChromaDB | Stores and retrieves document embeddings |
 
--   Agent API used: LangChain `create_agent`.
--   Underlying agent execution runtime: LangGraph.
--   Conversation checkpointing: LangGraph SQLite checkpointer.
--   The project does **not** implement a custom hand-written
-    `StateGraph` workflow.
+The project does not implement a custom hand-written `StateGraph` workflow.
 
-## Request flows
+---
 
-### Document-grounded assistant question
+## ✨ Key Features
 
-1.  The user submits a question through the Streamlit assistant page.
-2.  `ui_pages/assistant.py` calls the assistant entry point in
-    `src/agent.py`.
-3.  The agent determines whether the request needs document retrieval or
-    a supported tool.
-4.  For a document question, `src/retriever.py` searches the ChromaDB
-    collection using the configured embedding model.
-5.  Relevant chunks and their source/page metadata are returned.
-6.  `src/hallucination_guard.py` checks retrieval relevance and
-    validates citations.
-7.  Google Gemini generates a plain-language response using the supplied
-    CFPB evidence and the agent instructions.
-8.  The response is returned to Streamlit.
+### 1. AI Financial Assistant
+- Answers questions about debt management and credit reports.
+- Uses Retrieval-Augmented Generation (RAG).
+- Retrieves relevant information from CFPB documents.
+- Provides source and page citations.
+- Includes relevance and citation validation to reduce unsupported answers.
 
-The agent instructions require financial-document answers to use the
-supplied CFPB evidence, avoid unsupported claims, cite source and page
-information, and say when the documents do not contain enough
-information.
+### 2. Debt-to-Income (DTI) Calculator
+- Calculates DTI using gross monthly income and monthly debt payments.
+- Validates numerical inputs.
+- Makes the calculation available through the AI agent as a tool.
 
-### DTI calculation
+**Formula:**
 
-The application validates gross monthly income and monthly debt
-payments, then `src/calculator.py` calculates:
+DTI (%) = (Monthly Debt Payments / Gross Monthly Income) × 100
 
-\[ `\text{DTI (\%)}`{=tex} =
-`\frac{\text{Monthly debt payments}}{\text{Gross monthly income}}`{=tex}
-`\times 100`{=tex} \]
+### 3. Financial Insights
+- Compares Snowball and Avalanche repayment strategies.
+- Calculates estimated interest and repayment amounts.
+- Estimates debt payoff duration.
+- Visualizes monthly outstanding balances.
+- Tracks repayment progress.
+- Exports repayment schedules as CSV files.
 
-The same calculation is available as an agent tool for requests that
-include the required numerical information.
+### 4. Financial Health Dashboard
+- Summarizes user-entered income and expenses.
+- Displays financial obligations.
+- Provides cash-flow insights.
 
-### Debt repayment comparison
+### 5. Personalized Action Plan
+- Calculates personalized financial planning indicators.
+- Supports financial goal tracking.
+- Tracks progress through local persistence.
 
-The user enters debt balances, interest rates, and repayment
-information. `src/debt_simulator.py` simulates monthly interest,
-payments, and remaining balances. `src/financial_planner.py` compares:
+### 6. Evaluation Dashboard
+- Displays retrieval and groundedness evaluation results.
+- Supports reviewing document retrieval quality and citation support.
 
--   **Snowball:** prioritizes the smallest outstanding balance.
--   **Avalanche:** prioritizes the highest interest rate.
+---
 
-The UI compares total interest, total repayment, estimated payoff
-duration, potential interest savings, monthly balances, individual
-payoff milestones, and progress. It also exports a repayment schedule as
-CSV.
+## 🔄 How FinGuide AI Works
 
-## Technology stack
+### Document-Grounded Financial Assistance
 
-  Area                          Technology
-  ----------------------------- -------------------------------------
-  Language                      Python 3.13.x (tested with 3.13.12)
-  UI                            Streamlit
-  LLM                           Google Gemini
-  Agent API                     LangChain `create_agent`
-  Agent runtime/checkpointing   LangGraph
-  Embeddings                    Hugging Face Sentence Transformers
-  Vector database               ChromaDB
-  PDF extraction                pypdf
-  Data processing               pandas, NumPy
-  Charts                        Plotly
-  Persistence                   SQLite
-  Testing                       pytest
+1. The user submits a financial question through the Streamlit interface.
+2. The assistant page forwards the question to `src/agent.py`.
+3. The agent determines whether document retrieval or a supported tool is required.
+4. For document-based questions, the retriever searches the ChromaDB collection.
+5. Relevant document chunks and source metadata are retrieved.
+6. The hallucination guard checks retrieval relevance and citation validity.
+7. Google Gemini generates a response using the supplied evidence and agent instructions.
+8. The response is returned to the Streamlit interface.
 
-## Project structure
+The agent is instructed to use the CFPB evidence, cite sources and page information, avoid unsupported claims, and acknowledge insufficient evidence.
 
-``` text
+### Debt Repayment Workflow
+
+1. The user enters debt balances, interest rates, and repayment information.
+2. The debt simulator calculates monthly interest and payments.
+3. The financial planner compares Snowball and Avalanche strategies.
+4. The application displays repayment estimates, interest comparisons, and payoff milestones.
+5. The user can view progress and export the repayment schedule.
+
+---
+
+## 🧠 RAG Knowledge Base
+
+FinGuide AI uses two Consumer Financial Protection Bureau (CFPB) booklets as its financial knowledge base:
+
+1. `bcfp_your-money-goals_debt_booklet_print.pdf`
+2. `cfpb_ymyg_want-credit-to-work-for-you_booklet_print.pdf`
+
+### RAG Pipeline
+
+| Module | Responsibility |
+|---|---|
+| `document_processor.py` | Extracts PDF text and creates document chunks |
+| `embeddings.py` | Initializes the Hugging Face Sentence Transformers embedding model |
+| `vector_store.py` | Creates and accesses the persistent ChromaDB store |
+| `retriever.py` | Performs similarity search |
+| `rag.py` | Provides Gemini and RAG support |
+| `hallucination_guard.py` | Checks retrieval relevance and citation validity |
+
+**Knowledge base details:**
+- 96 document chunks verified during project testing.
+- 384-dimensional embeddings.
+- ChromaDB persistent vector storage.
+- Source and page metadata retained for citations.
+
+---
+
+## 🤖 AI Agent and Tools
+
+The agent is created using LangChain's `create_agent` API.
+
+It has access to the following tools:
+
+| Tool | Responsibility |
+|---|---|
+| `calculate_dti` | Calculates debt-to-income ratio |
+| `search_financial_documents` | Searches the CFPB document knowledge base |
+| `compare_debt_strategies` | Compares Snowball and Avalanche repayment strategies |
+
+The agent uses instructions focused on evidence-grounded answers, source citations, plain-language explanations, and acknowledging insufficient information.
+
+---
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python 3.13 |
+| Frontend | Streamlit |
+| LLM | Google Gemini |
+| AI Agent | LangChain |
+| Agent Runtime | LangGraph |
+| Embeddings | Hugging Face Sentence Transformers |
+| Vector Database | ChromaDB |
+| PDF Processing | PyPDF |
+| Data Processing | Pandas, NumPy |
+| Visualization | Plotly |
+| Persistence | SQLite |
+| Testing | Pytest |
+
+---
+
+## 📂 Project Structure
+
+```text
 FinGuide-AI/
-├── app.py                         # Streamlit entry point and page routing
-├── common.py                      # Shared constants, state, and helpers
-├── layout.py                      # Sidebar and hero layout
-├── styles.py                      # Global styling
-├── requirements.txt               # Python dependencies
-├── .env                           # Local API credentials; never commit
+│
+├── app.py
+├── common.py
+├── layout.py
+├── styles.py
+├── requirements.txt
 ├── .gitignore
 │
 ├── data/
 │   ├── bcfp_your-money-goals_debt_booklet_print.pdf
-│   ├── cfpb_ymyg_want-credit-to-work-for-you_booklet_print.pdf
-│   └── goal_progress.db            # Local goal/progress database
+│   └── cfpb_ymyg_want-credit-to-work-for-you_booklet_print.pdf
 │
 ├── src/
-│   ├── agent.py                    # Agent setup, routing, and response handling
-│   ├── calculator.py               # DTI calculation
-│   ├── config.py                   # Model, paths, and application configuration
-│   ├── debt_simulator.py           # Monthly debt repayment simulation
-│   ├── document_processor.py        # PDF extraction and chunking
-│   ├── embeddings.py                # Embedding model initialization
-│   ├── evaluation.py               # Retrieval and groundedness evaluation
-│   ├── financial_planner.py        # Snowball/Avalanche comparison
-│   ├── goal_tracker.py             # Goal/progress persistence
-│   ├── hallucination_guard.py      # Relevance and citation checks
-│   ├── personalized_planner.py     # Personalized financial calculations
-│   ├── rag.py                      # Gemini and RAG support
-│   ├── retriever.py                # Similarity search
-│   ├── tools.py                    # Agent tools
-│   └── vector_store.py             # ChromaDB access/indexing
+│   ├── agent.py
+│   ├── calculator.py
+│   ├── config.py
+│   ├── debt_simulator.py
+│   ├── document_processor.py
+│   ├── embeddings.py
+│   ├── evaluation.py
+│   ├── financial_planner.py
+│   ├── goal_tracker.py
+│   ├── hallucination_guard.py
+│   ├── personalized_planner.py
+│   ├── rag.py
+│   ├── retriever.py
+│   ├── tools.py
+│   └── vector_store.py
 │
 ├── ui_pages/
-│   ├── assistant.py                # Financial Assistant
-│   ├── dti_calculator.py            # DTI Calculator
-│   ├── financial_insights.py       # Debt repayment insights
-│   ├── health_dashboard.py         # Financial Health Dashboard
-│   ├── personalized_action_plan.py # Personalized Action Plan
-│   └── evaluation_dashboard.py     # Evaluation Dashboard
+│   ├── assistant.py
+│   ├── dti_calculator.py
+│   ├── evaluation_dashboard.py
+│   ├── financial_insights.py
+│   ├── health_dashboard.py
+│   └── personalized_action_plan.py
 │
-├── tests/                          # Automated tests
-├── evaluation_results/             # Generated evaluation reports
-├── vectorstore/                    # Persistent ChromaDB data
-└── finguide_memory.db              # LangGraph conversation checkpoint DB
+├── tests/
+│   ├── test_calculator.py
+│   ├── test_debt_simulator.py
+│   ├── test_financial_planner.py
+│   ├── test_goal_tracker.py
+│   ├── test_personalized_planner.py
+│   └── test_personalized_planner_validation.py
+│
+├── evaluation_results/
+│   ├── consolidated_evaluation_report.csv
+│   └── groundedness_evaluation.csv
+│
+└── screenshots/
+    ├── FinGuide AI System Architecture.png
+    ├── financial_assistant.png
+    ├── dti_calculator.png
+    ├── financial_insights.png
+    ├── financial_health_dashboard.png
+    └── personalized_action_plan.png
 ```
 
-`src/agent_backup.py`, if present, is a backup and is not the active
-agent entry point.
+Local-only files such as `.env`, SQLite databases, `vectorstore/`, and the Python virtual environment are excluded through `.gitignore`.
 
-## Knowledge base and RAG
+---
 
-The knowledge base uses two CFPB booklets:
-
-1.  `bcfp_your-money-goals_debt_booklet_print.pdf`
-2.  `cfpb_ymyg_want-credit-to-work-for-you_booklet_print.pdf`
-
-  -----------------------------------------------------------------------
-  Module                              Responsibility
-  ----------------------------------- -----------------------------------
-  `document_processor.py`             Extracts PDF text, creates chunks,
-                                      and retains source metadata.
-
-  `embeddings.py`                     Loads the Hugging Face Sentence
-                                      Transformers embedding model.
-
-  `vector_store.py`                   Creates or accesses the persistent
-                                      ChromaDB store.
-
-  `retriever.py`                      Runs similarity search and returns
-                                      relevant chunks.
-
-  `rag.py`                            Provides LLM/RAG support, including
-                                      Gemini initialization.
-
-  `hallucination_guard.py`            Checks retrieval relevance and
-                                      citation validity.
-  -----------------------------------------------------------------------
-
-The indexed collection was verified during project testing to contain
-**96 chunks** with **384-dimensional embeddings**. The `vectorstore/`
-folder contains the local ChromaDB persistence data.
-
-## Agent and tools
-
-`src/agent.py` creates the agent using LangChain `create_agent`. The
-registered tools are:
-
-  -----------------------------------------------------------------------
-  Tool                                Responsibility
-  ----------------------------------- -----------------------------------
-  `calculate_dti`                     Calculates DTI from supplied
-                                      values.
-
-  `search_financial_documents`        Searches the CFPB document
-                                      knowledge base.
-
-  `compare_debt_strategies`           Runs the repayment strategy
-                                      comparison.
-  -----------------------------------------------------------------------
-
-The agent uses a system prompt that emphasizes evidence-grounded
-answers, source/page citations, plain language, and acknowledging
-insufficient evidence.
-
-## Financial planning and persistence
-
--   `src/debt_simulator.py` models monthly interest, payments, and
-    remaining balances.
--   `src/financial_planner.py` compares Snowball and Avalanche.
--   `src/personalized_planner.py` calculates personalized planning
-    indicators.
--   `src/goal_tracker.py` saves and retrieves goal/progress information.
-
-Local persistence is separated by purpose:
-
-  -------------------------------------------------------------------------
-  Path                      Purpose                 Git
-  ------------------------- ----------------------- -----------------------
-  `finguide_memory.db`      LangGraph conversation  Ignore
-                            checkpoint state        
-
-  `data/goal_progress.db`   Goal/progress records   Ignore
-
-  `vectorstore/`            ChromaDB index          Ignore
-
-  `evaluation_results/`     Evaluation CSV outputs  Review before
-                                                    publishing
-
-  `data/*.pdf`              Source knowledge        Include if needed to
-                            documents               reproduce the knowledge
-                                                    base
-  -------------------------------------------------------------------------
-
-## Evaluation
-
-`src/evaluation.py` provides evaluation routines for retrieval relevance
-and groundedness/citation support. The Streamlit evaluation page reads
-generated reports from `evaluation_results/`, including:
-
--   `consolidated_evaluation_report.csv`
--   `groundedness_evaluation.csv`
-
-Evaluation reports are useful quality checks, not proof that every
-possible question is answered correctly.
-
-## Installation and setup
+## ⚙️ Installation and Setup
 
 ### Prerequisites
 
--   Python 3.13.x
--   Git
--   Google Gemini API key
--   Internet access for Gemini API calls and initial model downloads
+- Python 3.13.x
+- Git
+- Google Gemini API key
+- Internet connection for API access and initial model downloads
 
-### 1. Clone and enter the repository
+### 1. Clone the repository
 
-``` bash
-git clone <your-repository-url>
+```bash
+git clone https://github.com/Chetansk134/FinGuide-AI.git
 cd FinGuide-AI
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
 **Windows PowerShell**
 
-``` powershell
+```powershell
 py -3.13 -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-**macOS/Linux**
+**macOS / Linux**
 
-``` bash
+```bash
 python3.13 -m venv venv
 source venv/bin/activate
 ```
 
 ### 3. Install dependencies
 
-``` bash
+```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Configure the Gemini API key
+### 4. Configure environment variables
 
-Create `.env` in the project root. Use the variable name that
-`src/config.py` or `src/rag.py` reads. For example:
+Create a `.env` file in the project root.
 
-``` env
+Add your Gemini API key using the environment variable name expected by your project configuration.
+
+For example:
+
+```env
 GOOGLE_API_KEY=your_gemini_api_key
 ```
 
-If the checked-out configuration reads `GEMINI_API_KEY`, use that
-variable name instead. Never commit `.env` or expose the key in source
-code.
+If your configuration reads `GEMINI_API_KEY` instead, use that name.
 
-### 5. Confirm the knowledge-base files
+**Never commit your `.env` file or expose your API key publicly.**
 
-Confirm that both CFPB PDFs listed above exist in `data/`. The
-persistent ChromaDB index is stored in `vectorstore/`. For a fresh
-clone, run the project's document-ingestion/indexing initialization
-before asking document questions; the local vector database is
-intentionally not committed to Git.
+### 5. Prepare the knowledge base
 
-## Run the application
+Ensure that both CFPB PDF documents are available in the `data/` directory.
+
+The ChromaDB vector index is stored locally in `vectorstore/` and is intentionally excluded from Git.
+
+For a fresh installation, initialize the document-ingestion and indexing process using the project's existing implementation before asking document-based questions.
+
+---
+
+## ▶️ Run the Application
 
 From the project root, with the virtual environment activated:
 
-``` powershell
+```bash
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit (normally
-`http://localhost:8501`). Stop the server with `Ctrl+C` in the terminal.
+Open the local URL displayed in your terminal:
 
-## Run checks
+```text
+http://localhost:8501
+```
 
-Compile all Python modules:
+To stop the application, press `Ctrl + C` in the terminal.
 
-``` powershell
+---
+
+## 🧪 Testing
+
+Compile the Python modules:
+
+```bash
 python -m compileall -q .
 ```
 
-Run the test suite:
+Run the complete test suite:
 
-``` powershell
+```bash
 pytest -q
 ```
 
-Run one test module:
+Run an individual test module:
 
-``` powershell
+```bash
 pytest tests/test_calculator.py -v
 ```
 
-The project has been smoke-tested by compiling the modules and launching
-the Streamlit application. Run the relevant tests again after changing
-prompts, retrieval, embeddings, financial calculations, or source
-documents.
+The application has been smoke-tested by compiling the modules and launching the Streamlit interface. Re-run relevant tests after modifying calculations, retrieval, embeddings, prompts, or source documents.
 
-## Security and data notes
+---
 
--   Never commit `.env`, API keys, tokens, or credentials.
--   Keep `venv/`, Python caches, local SQLite databases, and
-    `vectorstore/` out of Git.
--   The CFPB PDFs are source data required to reproduce the knowledge
-    base. Check redistribution rights before publishing them in a public
-    repository.
--   Do not commit real users' personal financial information or
-    conversation data.
--   Treat evaluation reports as potentially sensitive if they contain
-    user-provided questions or data.
--   Back up local SQLite data before deleting or replacing databases.
--   Do not delete `vectorstore/` unless you intend to rebuild the index.
+## 📊 Evaluation
 
-## Limitations
+The project includes retrieval and groundedness evaluation routines.
 
--   Document answers depend on the coverage and quality of the two
-    indexed CFPB booklets.
--   Retrieval can miss relevant passages or return imperfect matches.
-    Relevance and citation checks reduce risk but cannot guarantee
-    correctness.
--   Gemini requires a valid API key and network access.
--   DTI and repayment results depend on accurate user inputs and the
-    simulator's assumptions.
--   A repayment simulation is an estimate, not a guarantee of future
-    charges or payoff dates.
--   FinGuide AI is an educational support tool, not a substitute for a
-    qualified financial professional.
+Generated evaluation reports include:
 
-## License
+- `consolidated_evaluation_report.csv`
+- `groundedness_evaluation.csv`
 
-Add the license and attribution terms applicable to the source code and
-CFPB documents before publishing or distributing this repository.
+These reports help inspect retrieval relevance and evidence support. They are quality checks, not a guarantee that every possible question will be answered correctly.
+
+---
+
+## 🔐 Security and Data Considerations
+
+- Never commit API keys, credentials, or `.env` files.
+- Keep virtual environments, local databases, and ChromaDB persistence files out of Git.
+- Check redistribution rights before publishing source PDF documents.
+- Do not commit real users' personal financial information or private conversations.
+- Review generated evaluation reports before publishing them.
+- Back up local SQLite databases before deleting or replacing them.
+
+---
+
+## ⚠️ Limitations
+
+- Financial document answers depend on the coverage and quality of the indexed CFPB booklets.
+- Retrieval may miss relevant passages or return imperfect matches.
+- Relevance and citation checks reduce risk but cannot guarantee correctness.
+- Google Gemini requires a valid API key and network connection.
+- DTI calculations and repayment simulations depend on accurate user inputs.
+- Repayment simulations are estimates, not guarantees of future charges or payoff dates.
+- FinGuide AI is an educational support tool and does not replace qualified financial advice.
+
+---
+
+## 🚀 Future Improvements
+
+Potential areas for future development include:
+
+- Expanding the financial knowledge base.
+- Improving retrieval and evaluation quality.
+- Adding more financial planning tools.
+- Enhancing personalized financial recommendations.
+- Improving automated testing and deployment.
+
+---
+
+## 👨‍💻 Author
+
+**Chetansk134**
+
+GitHub: [@Chetansk134](https://github.com/Chetansk134)
+
+**Project:** [FinGuide-AI](https://github.com/Chetansk134/FinGuide-AI)
+
+---
+
+## 📄 License
+
+Add an appropriate software license and attribution terms for the source documents before distributing this project.
+
