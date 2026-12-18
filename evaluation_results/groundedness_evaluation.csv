@@ -1,0 +1,4 @@
+question,grounded,supported_count,unsupported_count,status,reason
+How can I manage my debt?,YES,10,0,PASS,Every factual claim made in the generated answer is directly supported by the text and source pages provided in the financial document context.
+What is a credit report?,YES,2,0,PASS,Every factual claim made in the generated answer is directly supported by the text provided in the document contexts (specifically on page 5 of `cfpb_ymyg_want-credit-to-work-for-you_booklet_print.pdf` and page 7 of `bcfp_your-money-goals_debt_booklet_print.pdf`).
+How can I dispute incorrect information on my credit report?,YES,11,0,PASS,Every factual claim made in the generated answer is directly supported by the text and page numbers provided in the source financial documents.

@@ -1,0 +1,22 @@
+evaluation_type,question,expected_relevance,actual_relevance,best_distance,status,details
+Retrieval,How can I manage my debt?,Relevant,Relevant,0.6259,PASS,Expected: Relevant; Actual: Relevant; Best distance: 0.6258820295333862
+Retrieval,What is a credit report?,Relevant,Relevant,0.7978,PASS,Expected: Relevant; Actual: Relevant; Best distance: 0.7978048920631409
+Retrieval,How can I dispute incorrect information on my credit report?,Relevant,Relevant,0.5268,PASS,Expected: Relevant; Actual: Relevant; Best distance: 0.5267584919929504
+Retrieval,What is the capital of Japan?,Irrelevant,Irrelevant,1.8269,PASS,Expected: Irrelevant; Actual: Irrelevant; Best distance: 1.8268815279006958
+Retrieval,How do I cook biryani?,Irrelevant,Irrelevant,1.8151,PASS,Expected: Irrelevant; Actual: Irrelevant; Best distance: 1.8151133060455322
+Retrieval,What factors affect my credit score?,Relevant,Relevant,0.7819,PASS,Expected: Relevant; Actual: Relevant; Best distance: 0.781876266002655
+Retrieval,How can I create a monthly budget?,Relevant,Relevant,0.7899,PASS,Expected: Relevant; Actual: Relevant; Best distance: 0.7899234294891357
+Retrieval,What should I do if I cannot pay my bills?,Relevant,Relevant,0.8355,PASS,Expected: Relevant; Actual: Relevant; Best distance: 0.8354808688163757
+Retrieval,How can I improve my credit history?,Relevant,Relevant,0.5661,PASS,Expected: Relevant; Actual: Relevant; Best distance: 0.5661336779594421
+Retrieval,What is the difference between a credit report and a credit score?,Relevant,Relevant,0.9099,PASS,Expected: Relevant; Actual: Relevant; Best distance: 0.9098906517028809
+Retrieval,How do I apply for a passport?,Irrelevant,Irrelevant,1.6569,PASS,Expected: Irrelevant; Actual: Irrelevant; Best distance: 1.656853199005127
+Retrieval,Who won the latest cricket World Cup?,Irrelevant,Irrelevant,1.9176,PASS,Expected: Irrelevant; Actual: Irrelevant; Best distance: 1.917616605758667
+Retrieval,Explain Python decorators.,Irrelevant,Irrelevant,1.75,PASS,Expected: Irrelevant; Actual: Irrelevant; Best distance: 1.7499549388885498
+Retrieval,What is the weather in Bengaluru?,Irrelevant,Irrelevant,1.8937,PASS,Expected: Irrelevant; Actual: Irrelevant; Best distance: 1.8937323093414307
+Retrieval,How do I build a React application?,Irrelevant,Irrelevant,1.6527,PASS,Expected: Irrelevant; Actual: Irrelevant; Best distance: 1.652667760848999
+Citation,How can I manage my debt?,,,,PASS,All citation references match retrieved sources.
+Citation,What is a credit report?,,,,PASS,All citation references match retrieved sources.
+Citation,How can I dispute incorrect information on my credit report?,,,,PASS,All citation references match retrieved sources.
+Groundedness,How can I manage my debt?,,,,PASS,"Supported: 10, Unsupported: 0. Every factual claim made in the generated answer is directly supported by the text and source pages provided in the financial document context."
+Groundedness,What is a credit report?,,,,PASS,"Supported: 2, Unsupported: 0. Every factual claim made in the generated answer is directly supported by the text provided in the document contexts (specifically on page 5 of `cfpb_ymyg_want-credit-to-work-for-you_booklet_print.pdf` and page 7 of `bcfp_your-money-goals_debt_booklet_print.pdf`)."
+Groundedness,How can I dispute incorrect information on my credit report?,,,,PASS,"Supported: 11, Unsupported: 0. Every factual claim made in the generated answer is directly supported by the text and page numbers provided in the source financial documents."

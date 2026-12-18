@@ -1,0 +1,14 @@
+langgraph
+langgraph-checkpoint-sqlite
+langchain-core
+langchain-google-genai
+langchain-chroma
+langchain-text-splitters
+langchain-huggingface
+sentence-transformers
+chromadb
+pypdf
+streamlit
+python-dotenv
+plotly
+pandas
